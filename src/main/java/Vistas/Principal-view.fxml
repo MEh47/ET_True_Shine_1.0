@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controlador.ControladorPrincipal"
+            prefWidth="980" prefHeight="580">
+
+    <top>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="16" right="18" bottom="10" left="18"/>
+            </padding>
+            <Label text="True Shine — Gestión de Vehículos y Servicios"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar"
+                           promptText="Buscar por codigo (AA-0000), modelo o cliente..."
+                           HBox.hgrow="ALWAYS"/>
+
+                <ComboBox fx:id="cmbFiltroTipo" prefWidth="190"/>
+
+                <Button fx:id="btnLimpiarFiltro" text="Limpiar" onAction="#onLimpiarFiltro"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="8">
+            <padding>
+                <Insets top="4" right="18" bottom="8" left="18"/>
+            </padding>
+            <TableView fx:id="tblVehiculos" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="105"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="145"/>
+                    <TableColumn fx:id="colModelo" text="Modelo" prefWidth="180"/>
+                    <TableColumn fx:id="colAnio" text="Año" prefWidth="80"/>
+                    <TableColumn fx:id="colPuertas" text="Puertas" prefWidth="80"/>
+                    <TableColumn fx:id="colServicio" text="Servicio" prefWidth="155"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="165"/>
+                    <TableColumn fx:id="colValor" text="Valor ($)" prefWidth="120"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="8" right="18" bottom="16" left="18"/>
+            </padding>
+
+            <Button fx:id="btnNuevo" text="Nuevo Vehículo" onAction="#onNuevoVehiculo"/>
+            <Button fx:id="btnEditar" text="Editar" onAction="#onEditarVehiculo"/>
+            <Button fx:id="btnAvanzarEstado" text="Avanzar Estado" onAction="#onAvanzarEstado"/>
+            <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminarVehiculo"/>
+
+            <HBox HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="lblResumen" text="Total visibles: 0"/>
+        </HBox>
+    </bottom>
+</BorderPane>
