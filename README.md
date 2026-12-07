@@ -1,4 +1,4 @@
---Para poder usar el proyecto el usuario debe descargar el zip del proyecto decomprimirlo y abrirlo.
+--Para poder usar el proyecto el usuario debe descargar el zip del proyecto decomprimirlo y abrir la carpeta como proyecto en intelell Idea.
 
 
 
