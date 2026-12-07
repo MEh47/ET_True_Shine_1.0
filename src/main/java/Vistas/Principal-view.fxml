@@ -14,7 +14,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="Controlador.ControladorPrincipal"
-            prefWidth="980" prefHeight="580">
+            prefWidth="1120" prefHeight="580">
 
     <top>
         <VBox spacing="10">
@@ -44,6 +44,7 @@
             <TableView fx:id="tblVehiculos" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colCodigo" text="Código" prefWidth="105"/>
+                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="170"/>
                     <TableColumn fx:id="colTipo" text="Tipo" prefWidth="145"/>
                     <TableColumn fx:id="colModelo" text="Modelo" prefWidth="180"/>
                     <TableColumn fx:id="colAnio" text="Año" prefWidth="80"/>
@@ -66,6 +67,7 @@
             <Button fx:id="btnEditar" text="Editar" onAction="#onEditarVehiculo"/>
             <Button fx:id="btnAvanzarEstado" text="Avanzar Estado" onAction="#onAvanzarEstado"/>
             <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminarVehiculo"/>
+            <Button fx:id="btnClientes" text="Clientes" onAction="#onAbrirClientes"/>
 
             <HBox HBox.hgrow="ALWAYS"/>
 

@@ -1,6 +1,8 @@
 package Controlador;
 
+import Dao.ClienteDAOImpl;
 import Dao.VehiculoDAOImpl;
+import Repository.ClienteRepository;
 import Repository.VehiculoRepository;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -21,12 +23,15 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import modelo.Cliente;
 import modelo.EstadoVehiculo;
 import modelo.TipoVehiculo;
 import modelo.Vehiculo;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class ControladorPrincipal{
@@ -39,6 +44,7 @@ public class ControladorPrincipal{
 
     @FXML private TableView<Vehiculo> tblVehiculos;
     @FXML private TableColumn<Vehiculo, String> colCodigo;
+    @FXML private TableColumn<Vehiculo, String> colCliente;
     @FXML private TableColumn<Vehiculo, String> colTipo;
     @FXML private TableColumn<Vehiculo, String> colModelo;
     @FXML private TableColumn<Vehiculo, Integer> colAnio;
@@ -51,15 +57,19 @@ public class ControladorPrincipal{
     @FXML private Button btnEditar;
     @FXML private Button btnAvanzarEstado;
     @FXML private Button btnEliminar;
+    @FXML private Button btnClientes;
     @FXML private Label lblResumen;
 
     private VehiculoRepository vehiculoRepository;
+    private ClienteRepository clienteRepository;
+    private final Map<Integer, String> nombresClientes = new HashMap<>();
     private final ObservableList<Vehiculo> listaBase = FXCollections.observableArrayList();
     private FilteredList<Vehiculo> listaFiltrada;
 
     @FXML
     public void initialize() {
         this.vehiculoRepository = new VehiculoRepository(new VehiculoDAOImpl());
+        this.clienteRepository = new ClienteRepository(new ClienteDAOImpl());
 
         configurarColumnas();
         configurarFiltros();
@@ -69,6 +79,8 @@ public class ControladorPrincipal{
 
     private void configurarColumnas() {
         colCodigo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getCodigoUnico()));
+        colCliente.setCellValueFactory(data -> new SimpleStringProperty(
+                nombresClientes.getOrDefault(data.getValue().getIdCliente(), "Cliente #" + data.getValue().getIdCliente())));
         colTipo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTipoVehiculo().name()));
         colModelo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getModelo()));
         colAnio.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getAnio()).asObject());
@@ -106,6 +118,7 @@ public class ControladorPrincipal{
                 return true;
             }
             return vehiculo.getCodigoUnico().toLowerCase().contains(texto)
+                    || nombresClientes.getOrDefault(vehiculo.getIdCliente(), "").toLowerCase().contains(texto)
                     || vehiculo.getModelo().toLowerCase().contains(texto)
                     || vehiculo.getTipoServicio().name().toLowerCase().contains(texto)
                     || vehiculo.getEstado().name().toLowerCase().contains(texto);
@@ -131,7 +144,12 @@ public class ControladorPrincipal{
 
     public void cargarDatosDesdeRepositorio() {
         try {
+            nombresClientes.clear();
+            for (Cliente c : clienteRepository.listarClientes()) {
+                nombresClientes.put(c.getIdCliente(), c.getNombreCompleto());
+            }
             listaBase.setAll(vehiculoRepository.listarVehiculos());
+            tblVehiculos.refresh();
             aplicarFiltro();
         } catch (IllegalStateException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de persistencia", e.getMessage());
@@ -176,6 +194,7 @@ public class ControladorPrincipal{
 
             VehiculoFormuController formController = loader.getController();
             formController.setVehiculoRepository(this.vehiculoRepository);
+            formController.setClienteRepository(this.clienteRepository);
             if (vehiculoEditar != null) {
                 formController.cargarVehiculoParaEdicion(vehiculoEditar);
             }
@@ -195,6 +214,32 @@ public class ControladorPrincipal{
             e.printStackTrace();
             mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz",
                     "No se pudo abrir el formulario: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onAbrirClientes() {
+        try {
+            URL fxmlUrl = getClass().getResource("/Vistas/Clientes-view.fxml");
+            if (fxmlUrl == null) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz",
+                        "No se encontró /Vistas/Clientes-view.fxml. Haz Build > Rebuild Project.");
+                return;
+            }
+            Parent root = new FXMLLoader(fxmlUrl).load();
+
+            Stage modalStage = new Stage();
+            modalStage.setTitle("Gestión de Clientes");
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            modalStage.initOwner(tblVehiculos.getScene().getWindow());
+            modalStage.setScene(new Scene(root));
+            modalStage.showAndWait();
+
+            cargarDatosDesdeRepositorio();
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz",
+                    "No se pudo abrir la gestión de clientes: " + e.getMessage());
         }
     }
 

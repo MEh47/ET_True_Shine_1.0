@@ -30,38 +30,42 @@
             <ColumnConstraints hgrow="ALWAYS" prefWidth="260"/>
         </columnConstraints>
 
-        <Label text="Código Único:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label text="Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbCliente" maxWidth="Infinity" promptText="Selecciona un cliente"
+                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Código Único:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="txtCodigo" promptText="Ej: AB-1234"
-                   GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-        <Label text="Tipo de Vehículo:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label text="Tipo de Vehículo:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <ComboBox fx:id="cmbTipo" maxWidth="Infinity"
-                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                  GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-        <Label text="Modelo:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label text="Modelo:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <TextField fx:id="txtModelo" promptText="Ej: Toyota Corolla"
-                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-        <Label text="Año:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Label text="Año:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
         <Spinner fx:id="spnAnio" editable="true" maxWidth="Infinity"
-                 GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-
-        <Label text="Cantidad Puertas:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-        <Spinner fx:id="spnPuertas" editable="true" maxWidth="Infinity"
                  GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-        <Label text="Tipo de Servicio:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cmbServicio" maxWidth="Infinity"
-                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+        <Label text="Cantidad Puertas:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <Spinner fx:id="spnPuertas" editable="true" maxWidth="Infinity"
+                 GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
-        <Label text="Estado:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cmbEstado" maxWidth="Infinity"
+        <Label text="Tipo de Servicio:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbServicio" maxWidth="Infinity"
                   GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-        <Label text="Valor Estimado ($):" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <Label text="Estado:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbEstado" maxWidth="Infinity"
+                  GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+        <Label text="Valor Estimado ($):" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
         <Label fx:id="lblValorCalculado" text="\$0"
                style="-fx-font-weight: bold; -fx-font-size: 14px;"
-               GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+               GridPane.rowIndex="8" GridPane.columnIndex="1"/>
     </GridPane>
 
     <Label fx:id="lblError" text="" wrapText="true"

@@ -1,5 +1,6 @@
 package Controlador;
 
+import Repository.ClienteRepository;
 import Repository.VehiculoRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -9,6 +10,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import modelo.Cliente;
 import modelo.EstadoVehiculo;
 import modelo.Sedan;
 import modelo.SuvCamioneta;
@@ -20,9 +22,10 @@ import java.time.Year;
 
 public class VehiculoFormuController {
 
-    private static final int ID_CLIENTE_POR_DEFECTO = 1;
+    private static final int ID_CLIENTE_PREVIEW = 1;
 
     @FXML private Label lblTitulo;
+    @FXML private ComboBox<Cliente> cmbCliente;
     @FXML private TextField txtCodigo;
     @FXML private ComboBox<TipoVehiculo> cmbTipo;
     @FXML private TextField txtModelo;
@@ -36,6 +39,7 @@ public class VehiculoFormuController {
     @FXML private Button btnCancelar;
 
     private VehiculoRepository vehiculoRepository;
+    private ClienteRepository clienteRepository;
     private Vehiculo vehiculoEnEdicion;
     private boolean guardadoExitoso = false;
 
@@ -62,8 +66,7 @@ public class VehiculoFormuController {
 
         actualizarPreviewPrecio();
     }
-
-    /** Hace que lo escrito a mano en un Spinner editable se confirme al perder el foco o con Enter. */
+    
     private void configurarCommitSpinner(Spinner<Integer> spinner) {
         spinner.getEditor().focusedProperty().addListener((obs, eraFocus, esFocus) -> {
             if (!esFocus) {
@@ -85,9 +88,26 @@ public class VehiculoFormuController {
         this.vehiculoRepository = vehiculoRepository;
     }
 
+    public void setClienteRepository(ClienteRepository clienteRepository) {
+        this.clienteRepository = clienteRepository;
+        try {
+            cmbCliente.getItems().setAll(clienteRepository.listarClientes());
+            if (cmbCliente.getItems().isEmpty()) {
+                lblError.setText("No hay clientes registrados. Crea uno primero con el botón \"Clientes\".");
+            }
+        } catch (IllegalStateException e) {
+            lblError.setText(e.getMessage());
+        }
+    }
+
     public void cargarVehiculoParaEdicion(Vehiculo vehiculo) {
         this.vehiculoEnEdicion = vehiculo;
         lblTitulo.setText("Editar Vehículo — " + vehiculo.getCodigoUnico());
+
+        cmbCliente.getItems().stream()
+                .filter(c -> c.getIdCliente() == vehiculo.getIdCliente())
+                .findFirst()
+                .ifPresent(cmbCliente::setValue);
 
         txtCodigo.setText(vehiculo.getCodigoUnico());
         txtCodigo.setDisable(true);
@@ -151,7 +171,7 @@ public class VehiculoFormuController {
         try {
             Vehiculo temp = crearInstanciaVehiculo(
                     0,
-                    ID_CLIENTE_POR_DEFECTO,
+                    ID_CLIENTE_PREVIEW,
                     "AA-0000",
                     tipo,
                     "ModeloBase",
@@ -179,12 +199,17 @@ public class VehiculoFormuController {
 
         String codigo = txtCodigo.getText() == null ? "" : txtCodigo.getText().trim().toUpperCase();
         String modelo = txtModelo.getText() == null ? "" : txtModelo.getText().trim();
+        Cliente cliente = cmbCliente.getValue();
         TipoVehiculo tipo = cmbTipo.getValue();
         TipoServicio servicio = cmbServicio.getValue();
         EstadoVehiculo estado = cmbEstado.getValue();
         Integer anio = spnAnio.getValue();
         Integer puertas = spnPuertas.getValue();
 
+        if (cliente == null) {
+            lblError.setText("Selecciona el cliente dueño del vehículo.");
+            return;
+        }
         if (!codigo.matches("^[A-Z]{2}-\\d{4}$")) {
             lblError.setText("El código debe tener el formato AA-0000 (ej: BD-6723).");
             return;
@@ -202,7 +227,7 @@ public class VehiculoFormuController {
             if (vehiculoEnEdicion == null) {
                 Vehiculo nuevo = crearInstanciaVehiculo(
                         0,
-                        ID_CLIENTE_POR_DEFECTO,
+                        cliente.getIdCliente(),
                         codigo,
                         tipo,
                         modelo,
@@ -214,13 +239,9 @@ public class VehiculoFormuController {
                 vehiculoRepository.registrarVehiculo(nuevo);
             } else {
                 int idActual = vehiculoEnEdicion.getIdVehiculo();
-                int clienteActual = vehiculoEnEdicion.getIdCliente() > 0
-                        ? vehiculoEnEdicion.getIdCliente()
-                        : ID_CLIENTE_POR_DEFECTO;
-
                 Vehiculo actualizado = crearInstanciaVehiculo(
                         idActual,
-                        clienteActual,
+                        cliente.getIdCliente(),
                         vehiculoEnEdicion.getCodigoUnico(),
                         tipo,
                         modelo,
