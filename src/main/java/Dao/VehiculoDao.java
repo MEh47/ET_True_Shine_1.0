@@ -17,6 +17,7 @@ public interface VehiculoDao {
     List<Vehiculo> buscarPorCriterio(String criterio) throws SQLException;
     List<Vehiculo> filtrarPorTipo(TipoVehiculo tipo) throws SQLException;
     int contarActivosPorCliente(int idCliente) throws SQLException;
+    int contarTotalPorCliente(int idCliente) throws SQLException;
     int contarNoEntregadosPorTipo(TipoVehiculo tipo) throws SQLException;
     boolean actualizarEstado(int idVehiculo, EstadoVehiculo nuevoEstado) throws SQLException;
 }

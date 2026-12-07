@@ -1,4 +1,5 @@
 package Dao;
+
 import Coneccion.ConexionBD;
 import modelo.EstadoVehiculo;
 import modelo.Sedan;
@@ -194,6 +195,20 @@ public class VehiculoDAOImpl implements VehiculoDao {
     @Override
     public int contarActivosPorCliente(int idCliente) throws SQLException {
         String sql = "SELECT COUNT(*) FROM vehiculos WHERE id_cliente = ? AND estado <> 'ENTREGADO'";
+
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idCliente);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    @Override
+    public int contarTotalPorCliente(int idCliente) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM vehiculos WHERE id_cliente = ?";
 
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {

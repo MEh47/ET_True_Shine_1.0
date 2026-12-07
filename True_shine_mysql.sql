@@ -111,7 +111,8 @@ INNER JOIN clientes c ON v.id_cliente = c.id_cliente;
 -- Inserts
 INSERT IGNORE INTO clientes (rut, nombre_completo, correo, telefono) VALUES
 ('18.452.910-3', 'Camila Soto Rojas', 'camila.soto@ejemplo.cl', '+56981234567'),
-('16.908.341-K', 'Diego Morales Vera', 'diego.morales@ejemplo.cl', '+56974561238');
+('16.908.341-K', 'Diego Morales Vera', 'diego.morales@ejemplo.cl', '+56974561238'),
+('17.234.567-8', 'Valentina Fuentes Pino', 'valentina.fuentes@ejemplo.cl', '+56965432187');
 
 INSERT IGNORE INTO vehiculos (
     id_cliente, codigo_unico, tipo_vehiculo, modelo, anio,
@@ -133,5 +134,11 @@ FROM (
     SELECT '18.452.910-3', 'DS-3123', 'SUV_CAMIONETA', 'Hyundai Tucson', 2023, 'LAVADO_INTERNO', 4, 50000, 'EN_LAVADO_PULIDO'
     UNION ALL
     SELECT '16.908.341-K', 'FC-1049', 'SEDAN', 'Mazda 3', 2019, 'LAVADO_NORMAL', 4, 40000, 'LISTO_PARA_ENTREGA'
+    UNION ALL
+    SELECT '17.234.567-8', 'GH-2201', 'SEDAN', 'Kia Cerato', 2020, 'LAVADO_NORMAL', 4, 40000, 'ENTREGADO'
+    UNION ALL
+    SELECT '17.234.567-8', 'JK-5580', 'SUV_CAMIONETA', 'Chevrolet Captiva', 2022, 'LAVADO_INTENSO', 4, 57000, 'INGRESADO'
+    UNION ALL
+    SELECT '17.234.567-8', 'LM-9014', 'SEDAN', 'Suzuki Swift', 2018, 'LAVADO_INTERNO', 4, 40000, 'EN_LAVADO_PULIDO'
 ) AS d
 INNER JOIN clientes c ON c.rut = d.rut;

@@ -9,6 +9,13 @@ import java.util.List;
 import java.util.Optional;
 
 public class VehiculoRepository {
+    public static final int MAX_ACTIVOS_POR_CLIENTE = 3;   // R2
+    public static final int CAPACIDAD_SEDAN = 8;           // R3
+    public static final int CAPACIDAD_SUV = 6;             // R3
+    /** Un cliente es fiel si tiene MÁS de este número de vehículos ingresados (es decir, 3 o más). */
+    public static final int VEHICULOS_PARA_FIDELIDAD = 2;
+    public static final double DESCUENTO_FIDELIDAD = 10.0; // porcentaje
+
     private final VehiculoDao vehiculoDao;
 
     public VehiculoRepository(VehiculoDao vehiculoDAO) {
@@ -19,6 +26,7 @@ public class VehiculoRepository {
     }
 
     public boolean registrarVehiculo(Vehiculo vehiculo) {
+        validarLimites(vehiculo, null);
         try {
             return vehiculoDao.insertar(vehiculo);
         } catch (SQLException e) {
@@ -27,10 +35,43 @@ public class VehiculoRepository {
     }
 
     public boolean actualizarVehiculo(Vehiculo vehiculo) {
+        validarLimites(vehiculo, buscarPorId(vehiculo.getIdVehiculo()).orElse(null));
         try {
             return vehiculoDao.actualizar(vehiculo);
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo actualizar el vehículo: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * R2: máximo 3 vehículos activos por cliente.
+     * R3: capacidad de la sucursal 8 sedán y 6 SUV/camioneta.
+     * Solo cuentan los vehículos que no están en estado ENTREGADO.
+     * @param anterior versión guardada del vehículo (null si es nuevo), para no contarlo dos veces.
+     */
+    private void validarLimites(Vehiculo nuevo, Vehiculo anterior) {
+        if (nuevo.getEstado() == EstadoVehiculo.ENTREGADO) {
+            return;
+        }
+        boolean activoAntes = anterior != null && anterior.getEstado() != EstadoVehiculo.ENTREGADO;
+
+        int activosCliente = contarActivosPorCliente(nuevo.getIdCliente());
+        if (activoAntes && anterior.getIdCliente() == nuevo.getIdCliente()) {
+            activosCliente--;
+        }
+        if (activosCliente >= MAX_ACTIVOS_POR_CLIENTE) {
+            throw new IllegalStateException("El cliente ya tiene " + MAX_ACTIVOS_POR_CLIENTE
+                    + " vehículos activos (máximo permitido). Entrega alguno antes de ingresar otro.");
+        }
+
+        int capacidad = nuevo.getTipoVehiculo() == TipoVehiculo.SEDAN ? CAPACIDAD_SEDAN : CAPACIDAD_SUV;
+        int ocupados = contarNoEntregadosPorTipo(nuevo.getTipoVehiculo());
+        if (activoAntes && anterior.getTipoVehiculo() == nuevo.getTipoVehiculo()) {
+            ocupados--;
+        }
+        if (ocupados >= capacidad) {
+            throw new IllegalStateException("La sucursal alcanzó su capacidad máxima para "
+                    + nuevo.getTipoVehiculo() + " (" + capacidad + " vehículos sin entregar).");
         }
     }
 
@@ -88,6 +129,19 @@ public class VehiculoRepository {
         } catch (SQLException e) {
             throw new IllegalStateException("Error al contar vehículos activos del cliente: " + e.getMessage(), e);
         }
+    }
+
+    public int contarTotalPorCliente(int idCliente) {
+        try {
+            return vehiculoDao.contarTotalPorCliente(idCliente);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Error al contar vehículos del cliente: " + e.getMessage(), e);
+        }
+    }
+
+    /** Cliente fiel: tiene más de 2 vehículos ingresados (en cualquier estado). */
+    public boolean esClienteFiel(int idCliente) {
+        return contarTotalPorCliente(idCliente) > VEHICULOS_PARA_FIDELIDAD;
     }
 
     public int contarNoEntregadosPorTipo(TipoVehiculo tipo) {
